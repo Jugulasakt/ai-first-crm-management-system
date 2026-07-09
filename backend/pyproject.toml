@@ -1,0 +1,7 @@
+[tool.pyrefly]
+python-interpreter-path = "venv/Scripts/python.exe"
+search-path = ["."]
+ignore-missing-imports = ["langchain_core.*", "langchain_groq.*", "app.*", "sqlalchemy.*"]
+
+[tool.pyrefly.errors]
+missing-import = "ignore"

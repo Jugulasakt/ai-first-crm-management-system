@@ -1,0 +1,7 @@
+[tool.pyrefly]
+python-interpreter-path = "C:/Users/DELL/.antigravity-ide/backend/venv/Scripts/python.exe"
+search-path = ["backend"]
+ignore-missing-imports = ["langchain_core.*", "langchain_groq.*", "app.*", "sqlalchemy.*"]
+
+[tool.pyrefly.errors]
+missing-import = "ignore"

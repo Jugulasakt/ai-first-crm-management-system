@@ -1,0 +1,33 @@
+# Node modules
+node_modules/
+frontend/node_modules/
+dist/
+frontend/dist/
+
+# Python Virtual Environments
+venv/
+backend/venv/
+.venv/
+env/
+ENV/
+
+# Python caches
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Environment files and credentials
+.env
+backend/.env
+
+# Local Databases
+*.db
+backend/hcp_crm.db
+backend/hcp_crm.db-journal
+
+# Editor and OS Files
+.vscode/
+extensions/
+.idea/
+.DS_Store
+Thumbs.db
