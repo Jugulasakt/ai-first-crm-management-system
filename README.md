@@ -160,38 +160,27 @@ Our conversational interface uses **LangGraph** to model the stateful process of
 - **Log Interaction Tool Node**: Interacts with SQLAlchemy models to insert the visit log and reminder alerts into the database.
 
 ---
+### LanGraphs Used 
+**1. log_interaction_tool (Save & Register Visit)**
+What it does: Takes the validated state data compiled by the AI agent, matches the physician name against the local list, updates the doctor's "last meeting date", inserts a new visit record into the interactions table, and schedules follow-up alerts.
+Why it's important: This is the core database write tool. It ensures that unstructured details captured via chat are correctly stored as clean SQL columns.
 
-## 10-Minute Interview Demo Script
+**2. edit_interaction_tool (Modify & Audit Logs)**
+What it does: Modifies existing visit records. It calculates the delta differences (what fields were changed, their old values, and their new values) and registers a historical audit trail in the interaction_histories table.
+Why it's important: Maintains compliance and transparency by ensuring all manual edits to interaction logs are tracked automatically for auditing.
 
-1. **Minute 0-2 (The Pitch)**:
-   - "Good morning. I'm presenting the AI-First CRM HCP Module designed for pharmaceutical sales reps. Instead of forcing busy representatives to fill out painful structured forms on their phones between clinic visits, this system offers a dual mode: a standard form and a smart ChatGPT-style chat widget that extracts metadata on-the-fly and syncs it with a SQL database using LangGraph."
-2. **Minute 2-4 (Walkthrough Dashboard)**:
-   - Point out the glassmorphic dark-mode dashboard.
-   - Show the **Proximity Route Planner** simulating doctor locations, and the **Recommended Doctor Visits** panel ranking doctors by potential score, priority, and distance.
-3. **Minute 4-7 (Conversational AI logging in Action)**:
-   - Navigate to the **Log Visit via AI** chat page.
-   - Type: *"Met Dr. Kumar today."* Show the live CRM sidebar showing `doctor_name` extracted as `Dr. Rajesh Kumar` (linked to seeded doctor) and `hospital` extracted as `Apollo Hospital`.
-   - The assistant asks: *"Which of our pharmaceutical products were discussed?"*
-   - Type: *"Discussed Lipitor and Ecosprin."* Notice the chips instantly populating in the preview sidebar.
-   - The assistant asks: *"How did the doctor respond?"*
-   - Type: *"He was happy and requested dosage brochures."*
-   - Watch the sentiment chip turn green (**Positive**), the action items checklist auto-populate, and the entire visit log automatically save to the database.
-4. **Minute 7-9 (Audit History Trail)**:
-   - Navigate to **Interaction Logs**. Select the visit we just saved.
-   - Click **Modify Log Fields** and change the feedback details.
-   - Click **Save**. Look at the **Audit History Trail** on the right side: it lists exactly what changed, who changed it, and when, proving the *Edit Interaction Tool* is tracking audit trail history.
-5. **Minute 9-10 (Analytics & Q&A)**:
-   - Go to **Analytics Insight** to show the Recharts pie/bar charts showing sentiment metrics, specialty distributions, and product shares updated in real-time.
+**3. doctor_recommendation_tool (Proximity Route Planner)**
+What it does: Queries the database to rank target physicians for representatives to visit. It computes a priority recommendation score using:
+The doctor's prescription potential.
+Travel distance from the representative's location.
+Time elapsed since the last meeting (giving higher priority to physicians who haven't been visited recently).
+Why it's important: Maximizes daily sales productivity by planning routes and listing the highest-value doctors nearby.
 
----
+**4. meeting_summary_tool (Conversation Synthesizer)**
+What it does: Synthesizes conversation transcripts or unstructured details into a professional meeting summary brief and automatically extracts actionable follow-up items.
+Why it's important: Formulates clean bullet points and professional summaries from conversational inputs, saving representatives time spent writing long log notes.
 
-## Architecture Viva & Interview Q&A
+**5. follow_up_reminder_tool (Email & Alert Automation)**
+What it does: Automatically drafts a custom, professional email follow-up letter addressed to the physician, including specific references to the products discussed, and registers alert notifications.
+Why it's important: Automates client communication and ensures representatives stay on top of next steps by scheduling alerts.
 
-### 1. Why did you choose LangGraph over a standard LangChain chain?
-- **Answer**: Standard chains are linear and struggles with conversational loops. LangGraph allows us to define cycles (loops). We model visit logging as a cyclic graph: extract -> validate -> loop to user if incomplete -> persist once complete. This gives us precise control over the conversation flow, tool execution, and state history.
-
-### 2. How did you implement database independence (SQLite vs MySQL) and clean architecture?
-- **Answer**: I implemented the **Repository Pattern** (`UserRepository`, `DoctorRepository`, `InteractionRepository`). This isolates the database access layer from the FastAPI route controllers and service business logic. We use SQLAlchemy as our ORM, meaning we can switch from SQLite to MySQL simply by changing the `DATABASE_URL` environment variable.
-
-### 3. How does the system handle audit history trails for interaction edits?
-- **Answer**: We created an `InteractionHistory` table related to the `Interaction` table. When the representative triggers the `edit_interaction_tool` via PUT request, the repository compares the incoming fields with the existing database object. For every modified field, it logs the change as a JSON object `{"field_name": {"old": "...", "new": "..."}}` along with a timestamp and user ID into the history table, preserving a full audit trail.
