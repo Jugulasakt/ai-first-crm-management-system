@@ -160,7 +160,7 @@ Our conversational interface uses **LangGraph** to model the stateful process of
 - **Log Interaction Tool Node**: Interacts with SQLAlchemy models to insert the visit log and reminder alerts into the database.
 
 ---
-### LanGraphs Used 
+### LangGraphs Used 
 **1. log_interaction_tool (Save & Register Visit)**
 What it does: Takes the validated state data compiled by the AI agent, matches the physician name against the local list, updates the doctor's "last meeting date", inserts a new visit record into the interactions table, and schedules follow-up alerts.
 Why it's important: This is the core database write tool. It ensures that unstructured details captured via chat are correctly stored as clean SQL columns.
